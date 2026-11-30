@@ -1,5 +1,6 @@
 import { pool } from "../../config/db";
 import type { IEvent } from "./event.interface";
+import Request from 'express';
 
 const createEventIntoDB = async(payload: IEvent, organizer_id: number)=>{
     const {title, description, category, date, location, total_seats, available_seats, price}=payload;
@@ -12,6 +13,43 @@ const createEventIntoDB = async(payload: IEvent, organizer_id: number)=>{
 
 }
 
+
+const getAllEventsFromDB = async(search?: string)=>{
+
+    
+    let query = `SELECT * FROM events`;
+    const searchedValues : string[] = [];
+
+    if(search){
+        query += 
+        ` WHERE
+        title ILIKE $1
+        OR description ILIKE $1`;
+        
+        searchedValues.push(`%${search}%`)
+    }
+    query += ` ORDER BY created_at DESC`;
+
+    const result = await pool.query(query, searchedValues)
+
+
+        
+
+        return result;
+}
+
+
+const getEventByIDFromDB = async(id: number)=>{
+    const result = await pool.query(`
+        SELECT * FROM events WHERE
+        id=$1
+        `,[id]);
+
+        return result;
+}
+
 export const eventService ={
-    createEventIntoDB
+    createEventIntoDB,
+    getAllEventsFromDB
+    
 }
