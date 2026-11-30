@@ -41,8 +41,26 @@ const getAllEventsFromDB = async(search?: string)=>{
 
 const getEventByIDFromDB = async(id: number)=>{
     const result = await pool.query(`
-        SELECT * FROM events WHERE
-        id=$1
+        SELECT events.id,
+        events.title,
+        events.description,
+        events.category,
+        events.date,
+        events.location,
+        events.total_seats,
+        events.available_seats,
+        events.price,
+        events.organizer_id,
+        JSON_BUILD_OBJECT(
+        'id', users.id,
+        'name', users.name,
+        'email', users.email
+        ) AS organizer,
+         events.created_at,
+         events.updated_at
+         FROM events
+        JOIN users ON events.organizer_id = users.id
+        WHERE events.id=$1
         `,[id]);
 
         return result;
@@ -50,6 +68,7 @@ const getEventByIDFromDB = async(id: number)=>{
 
 export const eventService ={
     createEventIntoDB,
-    getAllEventsFromDB
-    
+    getAllEventsFromDB,
+    getEventByIDFromDB
+
 }

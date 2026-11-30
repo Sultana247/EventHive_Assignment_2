@@ -59,15 +59,32 @@ const getEventById : RequestHandler = async(req: Request, res: Response)=>{
     try{
 
         const {id} = req.params;
+
+        if(Number(id) <= 0){
+            return sendResponse(res, {
+                statusCode: 400,
+                success: false,
+                message: "Invalid ID"
+            });
+        }
         
         
-        const result = await eventService.(Number(id));
+        const result = await eventService.getEventByIDFromDB(Number(id));
+
+
+        if(result.rowCount === 0){
+            return sendResponse(res, {
+                statusCode: 404,
+                success: false,
+                message: "Event not found"
+            });
+        }
 
         sendResponse(res, {
             statusCode: 200,
             success: true,
-            message: "Events retrieved successfully",
-            data: result.rows
+            message: "Event retrieved successfully",
+            data: result.rows[0]
         });
 
     }catch(error: any){
