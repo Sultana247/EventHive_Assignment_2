@@ -150,9 +150,56 @@ const updateEvent : RequestHandler = async(req: Request, res: Response)=>{
     }
 }
 
+
+const deleteEvent : RequestHandler = async(req: Request, res: Response)=>{
+
+    try{
+
+        const {id} = req.params;
+        const organizer_id = req.user?.id;
+
+        if(Number(id) <= 0){
+            return sendResponse(res, {
+                statusCode: 400,
+                success: false,
+                message: "Invalid ID"
+            });
+        }
+       
+        
+        const result = await eventService.deleteEventFromDB(Number(id), organizer_id);
+
+
+        if(result.rowCount === 0){
+            return sendResponse(res, {
+                statusCode: 404,
+                success: false,
+                message: "Event not found"
+            });
+        }
+        
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Event deleted successfully",
+            data: null
+        });
+
+    }catch(error: any){
+        sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: error?.message,
+            error: error
+        })
+    }
+}
+
 export const eventController = {
     createEvents,
     getAllEvents,
     getEventById,
-    updateEvent
+    updateEvent,
+    deleteEvent
 }

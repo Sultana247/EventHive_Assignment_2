@@ -133,10 +133,55 @@ const updateEventInDB = async(id: number, payload: IEvent, organizer_id: number)
 
 }
 
+
+const deleteEventFromDB = async(id: number, organizer_id: number)=>{
+
+
+    const organizerCheck = await pool.query(
+        `
+        SELECT organizer_id FROM events WHERE id=$1
+        `
+    ,[id]);
+
+    if(organizerCheck.rowCount === 0){
+        throw new Error("Event not found")
+    }
+    
+
+    if(organizerCheck.rows[0].organizer_id !== organizer_id){
+        throw new Error("Not the owner");
+    }
+
+
+    const bookingCheck = await pool.query(`
+        SELECT * FROM bookings
+        WHERE EXISTS (
+        SELECT events.id FROM events
+        WHERE bookings.event_id=$1 
+        AND bookings.status='confirmed'
+        )
+        `,[id]);
+
+        if(bookingCheck.rowCount !== 0){
+            throw new Error("event has confirmed bookings")
+        }
+
+
+
+    const result = await pool.query(`
+        DELETE FROM events WHERE id=$1
+        `,[id]);
+
+
+        return result;
+
+}
+
 export const eventService ={
     createEventIntoDB,
     getAllEventsFromDB,
     getEventByIDFromDB,
-    updateEventInDB
+    updateEventInDB,
+    deleteEventFromDB
 
 }
