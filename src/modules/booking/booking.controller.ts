@@ -9,11 +9,10 @@ const bookEventTickets: RequestHandler = async(req: Request, res: Response)=>{
 
         const payload = req.body;
 
-        const id= req.user?.id ;
-        const role= req.user?.role;
-        const bookingInfo = {id, role}
+        const bookingId= req.user?.id ;
+      
 
-        const result = await bookingService.bookEventTicketsInDB(payload, bookingInfo);
+        const result = await bookingService.bookEventTicketsInDB(payload, bookingId);
 
 
         sendResponse(res, {
@@ -23,11 +22,42 @@ const bookEventTickets: RequestHandler = async(req: Request, res: Response)=>{
             data: result.rows[0]
         });
 
-     }catch(error){
+     }catch(error:any){
         sendResponse(res, {
             statusCode: 500,
             success: false,
-            message: "Failed to book event tickets",
+            message: error?.message || "Internal server error",
+            error: error
+            
+        });
+     }
+}
+
+
+const getUserBookings: RequestHandler = async(req: Request, res: Response)=>{
+
+     try{
+
+        const userId= req.user?.id ;
+      
+
+        const result = await bookingService.getUserBookingsFromDB(userId);
+
+
+        
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Bookings retrieved successfully",
+            data: result.rows 
+        });
+
+     }catch(error:any){
+        sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: error?.message || "Internal server error",
             error: error
             
         });
@@ -35,5 +65,6 @@ const bookEventTickets: RequestHandler = async(req: Request, res: Response)=>{
 }
 
 export const bookingController = {
-    bookEventTickets
+    bookEventTickets,
+    getUserBookings
 }

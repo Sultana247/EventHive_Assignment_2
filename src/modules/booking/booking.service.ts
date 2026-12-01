@@ -1,11 +1,10 @@
-import type { Ibooking, IbookingPerson } from "./booking.interface";
+import type { Ibooking } from "./booking.interface";
 import {pool} from "../../config/db";
-const bookEventTicketsInDB = async(payload: Ibooking, bookingInfo: IbookingPerson)=>{
+const bookEventTicketsInDB = async(payload: Ibooking, bookingId: number)=>{
 
     const {event_id, tickets_booked}= payload;
-    const {id, role}= bookingInfo;
+    const id = bookingId;
     
-
     const eventCheck = await pool.query(`
         SELECT * FROM events WHERE id = $1
         `, [event_id]);
@@ -16,8 +15,8 @@ const bookEventTicketsInDB = async(payload: Ibooking, bookingInfo: IbookingPerso
         }
 
         
-        if(id === event.organizer_id && role === "organizer"){
-            throw new Error ("Organizer cannot book their own events");
+        if(id === event.organizer_id){
+            throw new Error("Organizer cannot book their own events");
         }
 
         const today = new Date();
@@ -53,6 +52,32 @@ const bookEventTicketsInDB = async(payload: Ibooking, bookingInfo: IbookingPerso
         return result;
 }
 
+
+const getUserBookingsFromDB = async(userId: number)=>{
+
+    const result = await pool.query(`
+        SELECT bookings.id,
+        JSON_BUILD_OBJECT(
+        'id', events.id,
+        'title', events.title,
+        'date', events.date,
+        'location', events.location
+        ) AS event,
+        bookings.tickets_booked,
+        bookings.total_price,
+        bookings.status,
+        bookings.created_at
+        FROM bookings
+        JOIN events ON bookings.event_id = events.id
+        WHERE attendee_id=$1 
+        ORDER BY bookings.created_at DESC
+        `,[userId]);
+
+        return result;
+    
+}
+
 export const bookingService = {
-    bookEventTicketsInDB
+    bookEventTicketsInDB,
+    getUserBookingsFromDB
 }

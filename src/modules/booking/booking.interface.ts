@@ -7,8 +7,3 @@ export interface Ibooking{
     status: string;
     
 }
-
-export interface IbookingPerson{
-    id: number;
-    role: string;
-}
