@@ -13,6 +13,6 @@ router.get("/", eventController.getAllEvents);
 
 router.get("/:id", eventController.getEventById);
 
-router.patch("/:id", eventController.updateEvent);
+router.patch("/:id", auth(USER_ROLE.organizer), eventController.updateEvent);
 
 export const eventRoute = router;

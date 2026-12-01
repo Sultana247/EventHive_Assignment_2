@@ -104,6 +104,7 @@ const updateEvent : RequestHandler = async(req: Request, res: Response)=>{
 
         const {id} = req.params;
         const payload = req.body;
+        const organizer_id = req.user?.id;
 
         if(Number(id) <= 0){
             return sendResponse(res, {
@@ -121,7 +122,7 @@ const updateEvent : RequestHandler = async(req: Request, res: Response)=>{
         }
         
         
-        const result = await eventService.updateEventInDB(Number(id), payload);
+        const result = await eventService.updateEventInDB(Number(id), payload, organizer_id);
 
 
         if(result.rowCount === 0){

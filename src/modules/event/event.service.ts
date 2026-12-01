@@ -67,12 +67,26 @@ const getEventByIDFromDB = async(id: number)=>{
 }
 
 
-const updateEventInDB = async(id: number, payload: IEvent)=>{
+const updateEventInDB = async(id: number, payload: IEvent, organizer_id: number)=>{
 
 
     const {title, description, category, date, location, total_seats, available_seats, price}= payload;
 
     let availableSeats :number | null = null;
+
+
+
+    const organizerCheck = await pool.query(
+        `
+        SELECT organizer_id FROM events WHERE id=$1
+        `
+    ,[id]);
+    
+
+    if(organizerCheck.rows[0].organizer_id !== organizer_id){
+        throw new Error("Not the owner");
+    }
+
 
     if(total_seats !== undefined){
         const soldSeats = await pool.query(`
