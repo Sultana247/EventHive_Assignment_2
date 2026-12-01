@@ -41,7 +41,8 @@ const bookEventTicketsInDB = async(payload: Ibooking, bookingId: number)=>{
        
             const updateEvent =await pool.query(`
                 UPDATE events SET
-                available_seats = $1
+                available_seats = $1,
+                updated_at=NOW()
                 WHERE id = $2 RETURNING *
                 `,[available_seats, event_id]);
 
@@ -77,7 +78,53 @@ const getUserBookingsFromDB = async(userId: number)=>{
     
 }
 
+
+const cancelBookingInDB = async(id: number, userId: number)=>{
+
+    const bookingCheck = await pool.query(`
+        SELECT * FROM bookings WHERE
+        id=$1
+        `,[id]);
+
+        if(bookingCheck.rowCount === 0){
+            throw new Error("404 not found");
+        }
+
+        const booking=bookingCheck.rows[0];
+
+        if(booking.attendee_id !== userId){
+            throw new Error ("403 Forbidden")
+        }
+
+        if(booking.status === "cancelled"){
+            throw new Error("409 Conflict");
+        }
+
+        if(booking.date < new Date()){
+            throw new Error("400 Bad Request");
+        }
+        
+
+        const result = await pool.query(`
+            UPDATE bookings SET
+            status='cancelled'
+            WHERE id=$1 RETURNING *
+            `,[id]);
+
+
+        const updateEvent = await pool.query(`
+            UPDATE events SET
+            available_seats=available_seats + $1,
+            updated_at=NOW()
+            WHERE id=$2 RETURNING available_seats
+            `,[booking.tickets_booked, booking.event_id]);
+
+            return result;
+
+}
+
 export const bookingService = {
     bookEventTicketsInDB,
-    getUserBookingsFromDB
+    getUserBookingsFromDB,
+    cancelBookingInDB
 }
