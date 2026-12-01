@@ -66,9 +66,63 @@ const getEventByIDFromDB = async(id: number)=>{
         return result;
 }
 
+
+const updateEventInDB = async(id: number, payload: IEvent)=>{
+
+
+    const {title, description, category, date, location, total_seats, available_seats, price}= payload;
+
+    let availableSeats :number | null = null;
+
+    if(total_seats !== undefined){
+        const soldSeats = await pool.query(`
+        SELECT COALESCE(SUM(tickets_booked), 0) AS sold FROM bookings
+        WHERE event_id=$1
+        AND status='confirmed'
+        `,[id]);
+
+        const ticketSold=Number(soldSeats.rows[0]?.sold);
+        
+        if(total_seats < ticketSold){
+            throw new Error("Total seats below tickets sold");
+        }
+
+         availableSeats = total_seats - ticketSold;
+
+    }else{
+        availableSeats = available_seats ?? null;
+    }
+
+    
+        
+    const result = await pool.query(`
+        UPDATE events SET
+        title=COALESCE($1, title),
+        description=COALESCE($2, description),
+        category=COALESCE($3, category),
+        date=COALESCE($4, date),
+        location=COALESCE($5, location),
+        total_seats=COALESCE($6, total_seats),
+        available_seats=COALESCE($7, available_seats),
+        price=COALESCE($8, price),
+        
+
+        updated_at=NOW()
+        WHERE id=$9 RETURNING *
+
+        `,[title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null, availableSeats ?? null,  price ?? null, id]);
+
+        
+        
+
+        return result;
+
+}
+
 export const eventService ={
     createEventIntoDB,
     getAllEventsFromDB,
-    getEventByIDFromDB
+    getEventByIDFromDB,
+    updateEventInDB
 
 }

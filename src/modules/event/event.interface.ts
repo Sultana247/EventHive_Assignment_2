@@ -7,4 +7,5 @@ export interface IEvent{
     total_seats: number;
     available_seats: number;
     price: Float16Array;
+    
 }

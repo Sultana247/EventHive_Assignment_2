@@ -97,8 +97,61 @@ const getEventById : RequestHandler = async(req: Request, res: Response)=>{
     }
 }
 
+
+const updateEvent : RequestHandler = async(req: Request, res: Response)=>{
+
+    try{
+
+        const {id} = req.params;
+        const payload = req.body;
+
+        if(Number(id) <= 0){
+            return sendResponse(res, {
+                statusCode: 400,
+                success: false,
+                message: "Invalid ID"
+            });
+        }
+        if(!payload || Object.keys(payload).length === 0){
+            return sendResponse(res, {
+                statusCode: 400,
+                success: false,
+                message: "Empty body is not allowed"
+            });
+        }
+        
+        
+        const result = await eventService.updateEventInDB(Number(id), payload);
+
+
+        if(result.rowCount === 0){
+            return sendResponse(res, {
+                statusCode: 404,
+                success: false,
+                message: "Event not found"
+            });
+        }
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Event updated successfully",
+            data: result.rows[0]
+        });
+
+    }catch(error: any){
+        sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: error?.message,
+            error: error
+        })
+    }
+}
+
 export const eventController = {
     createEvents,
     getAllEvents,
-    getEventById
+    getEventById,
+    updateEvent
 }

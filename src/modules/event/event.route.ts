@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authRoute } from "../auth/auth.route";
 import { eventController } from "./event.controller";
 import auth from "../../middleware/auth.middleware";
-import { USER_ROLE } from "../../types";
+import {  USER_ROLE } from "../../types";
 
 const router = Router();
 
@@ -11,6 +11,8 @@ router.post("/", auth(USER_ROLE.organizer), eventController.createEvents);
 
 router.get("/", eventController.getAllEvents);
 
-router.get("/:id", eventController.getEventById)
+router.get("/:id", eventController.getEventById);
+
+router.patch("/:id", eventController.updateEvent);
 
 export const eventRoute = router;

@@ -61,7 +61,7 @@ const userLogin : RequestHandler =  async(req: Request, res: Response)=>{
             });
         }
 
-        const {accessToken, user} = await authService.userLoginIntoDB(email, password)
+        const {token, user} = await authService.userLoginIntoDB(email, password)
 
         
         
@@ -70,7 +70,7 @@ const userLogin : RequestHandler =  async(req: Request, res: Response)=>{
             success: true,
             message: "Login successful",
             data: {
-                accessToken,
+                token,
                 user
             }
         });

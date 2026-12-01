@@ -46,14 +46,14 @@ const userLoginIntoDB = async(email: string, password: string)=>{
             role: user.role
         }
 
-        const accessToken = jwt.sign(jwtPayload, config.jwt_secret as string, {
+        const token = jwt.sign(jwtPayload, config.jwt_secret as string, {
             expiresIn: "1d"
         });
 
         delete user.password;
         delete user.created_at;
         delete user.updated_at;
-        return {accessToken, user}
+        return {token, user}
 
 }
 
