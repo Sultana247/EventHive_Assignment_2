@@ -108,7 +108,8 @@ const cancelBookingInDB = async(id: number, userId: number)=>{
 
         const result = await pool.query(`
             UPDATE bookings SET
-            status='cancelled'
+            status='cancelled',
+            updated_at=NOW()
             WHERE id=$1 RETURNING *
             `,[id]);
 

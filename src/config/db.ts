@@ -1,7 +1,8 @@
 import { Pool } from 'pg';
+import config from './env';
 
 export const pool = new Pool({
-    connectionString: "postgresql://neondb_owner:npg_p5YvhD0sPrAb@ep-flat-cake-bidgouah-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    connectionString: config.connection_string
 });
 
 export const initDB = async()=>{
