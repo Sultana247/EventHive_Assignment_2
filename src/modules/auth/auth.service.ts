@@ -5,6 +5,7 @@ import type { Registrationpayload } from './auth.interface';
 import sendResponse from '../../utils/sendResponse';
 import jwt from "jsonwebtoken"
 import config from '../../config/env';
+import { AppError } from '../../utils/AppError';
 
 
 const userRegistrationIntoDB = async(payload: Registrationpayload)=>{
@@ -38,7 +39,7 @@ const userLoginIntoDB = async(email: string, password: string)=>{
 
 
         if(!user || !matchPassword){
-            throw new Error("Incalid email or password")
+            throw new AppError("Invalid email or password", 401)
         }
 
         const jwtPayload ={

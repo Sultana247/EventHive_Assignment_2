@@ -1,18 +1,22 @@
-import type { Request, Response, RequestHandler} from "express"
+import type { Request, Response, RequestHandler, NextFunction} from "express"
 import sendResponse from "../../utils/sendResponse";
 import { authService } from "./auth.service";
 import { data } from 'react-router';
+import { AppError } from "../../utils/AppError";
+import type { ServerResponse } from "http";
 
 
 const userRegistration : RequestHandler =  async(req: Request, res: Response)=>{
     try{
 
+        
         if(!req.body.name || !req.body.email || !req.body.password){
-        return sendResponse(res,{
-            statusCode: 400,
-            success: false,
-            message: "Validation error"
-        });
+        sendResponse(res, {
+                statusCode: 400,
+                success: false,
+                message: "Validation failure"
+                
+            });
         
     }
 
@@ -28,22 +32,27 @@ const userRegistration : RequestHandler =  async(req: Request, res: Response)=>{
         
     }catch(error : any){
         if(error.code === "23505"){
-            sendResponse(res, {
-            statusCode: 409,
-            success: false,
-            message: "Email already registered",
-            
-        });
+        sendResponse(res, {
+                statusCode: 409,
+                success: false,
+                message: "Email Already Registered",
+                
+            });
+
         
-        }else{
-            sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: error?.message,
-            error: error
-        });
         }
+        else{
+            sendResponse(res, {
+                statusCode: error.statusCode || 500,
+                success: false,
+                message: error?.message,
+                error: error
+                
+            });
+        }
+        
     }
+    
 }
 
 
@@ -78,7 +87,7 @@ const userLogin : RequestHandler =  async(req: Request, res: Response)=>{
         
     }catch(error : any){
             sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message,
             error: error
