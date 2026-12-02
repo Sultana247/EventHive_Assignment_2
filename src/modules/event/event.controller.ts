@@ -60,7 +60,8 @@ const getEventById : RequestHandler = async(req: Request, res: Response)=>{
 
         const {id} = req.params;
 
-        if(Number(id) <= 0 || typeof(id) !== "number"){
+        
+        if(Number(id) <= 0){
             return sendResponse(res, {
                 statusCode: 400,
                 success: false,
