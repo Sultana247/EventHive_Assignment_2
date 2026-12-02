@@ -18,7 +18,7 @@ const createEvents : RequestHandler = async(req: Request, res: Response)=>{
 
     }catch(error: any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message,
             error: error
@@ -45,7 +45,7 @@ const getAllEvents : RequestHandler = async(req: Request, res: Response)=>{
 
     }catch(error: any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message,
             error: error
@@ -60,7 +60,7 @@ const getEventById : RequestHandler = async(req: Request, res: Response)=>{
 
         const {id} = req.params;
 
-        if(Number(id) <= 0){
+        if(Number(id) <= 0 || typeof(id) !== "number"){
             return sendResponse(res, {
                 statusCode: 400,
                 success: false,
@@ -89,7 +89,7 @@ const getEventById : RequestHandler = async(req: Request, res: Response)=>{
 
     }catch(error: any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message,
             error: error
@@ -142,7 +142,7 @@ const updateEvent : RequestHandler = async(req: Request, res: Response)=>{
 
     }catch(error: any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message,
             error: error
@@ -188,7 +188,7 @@ const deleteEvent : RequestHandler = async(req: Request, res: Response)=>{
 
     }catch(error: any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message,
             error: error

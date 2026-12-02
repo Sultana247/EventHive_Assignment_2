@@ -1,5 +1,6 @@
 import type { Ibooking } from "./booking.interface";
 import {pool} from "../../config/db";
+import { AppError } from "../../utils/AppError";
 const bookEventTicketsInDB = async(payload: Ibooking, bookingId: number)=>{
 
     const {event_id, tickets_booked}= payload;
@@ -11,21 +12,21 @@ const bookEventTicketsInDB = async(payload: Ibooking, bookingId: number)=>{
 
         const event = eventCheck.rows[0];
         if(eventCheck.rowCount === 0){
-            throw new Error ("Event not found");
+            throw new AppError ("Event not found", 404);
         }
 
         
         if(id === event.organizer_id){
-            throw new Error("Organizer cannot book their own events");
+            throw new AppError("Organizer cannot book their own events", 403);
         }
 
         const today = new Date();
         if(today > event.date){
-            throw new Error ("Event already passed");
+            throw new AppError ("Bad Request: Event already passed", 400);
         }
 
         if(event.available_seats < tickets_booked){
-            throw new Error("Insufficient seats available");
+            throw new AppError("Bad Request: Insufficient seats available", 400);
         }
 
         const total_price = event.price * tickets_booked;
@@ -87,21 +88,21 @@ const cancelBookingInDB = async(id: number, userId: number)=>{
         `,[id]);
 
         if(bookingCheck.rowCount === 0){
-            throw new Error("404 not found");
+            throw new AppError("Booking not found", 404);
         }
 
         const booking=bookingCheck.rows[0];
 
         if(booking.attendee_id !== userId){
-            throw new Error ("403 Forbidden")
+            throw new AppError ("Forbidden: you don't have access", 403)
         }
 
         if(booking.status === "cancelled"){
-            throw new Error("409 Conflict");
+            throw new AppError("Conflict: Booking already cancelled", 409);
         }
 
         if(booking.date < new Date()){
-            throw new Error("400 Bad Request");
+            throw new AppError("Bad Request: Event already passed", 400);
         }
         
 

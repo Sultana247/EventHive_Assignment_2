@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/AppError";
 import type { IEvent } from "./event.interface";
 import Request from 'express';
 
@@ -82,9 +83,12 @@ const updateEventInDB = async(id: number, payload: IEvent, organizer_id: number)
         `
     ,[id]);
     
+    if(organizerCheck.rowCount === 0){
+        throw new AppError("Event not Found", 404);
+    }
 
     if(organizerCheck.rows[0].organizer_id !== organizer_id){
-        throw new Error("Not the owner");
+        throw new AppError("Forbiden: You can not access", 403);
     }
 
 
@@ -98,7 +102,7 @@ const updateEventInDB = async(id: number, payload: IEvent, organizer_id: number)
         const ticketSold=Number(soldSeats.rows[0]?.sold);
         
         if(total_seats < ticketSold){
-            throw new Error("Total seats below tickets sold");
+            throw new AppError("Total seats below tickets sold", 400);
         }
 
          availableSeats = total_seats - ticketSold;
@@ -144,12 +148,12 @@ const deleteEventFromDB = async(id: number, organizer_id: number)=>{
     ,[id]);
 
     if(organizerCheck.rowCount === 0){
-        throw new Error("Event not found")
+        throw new AppError("Event not found", 404)
     }
     
 
     if(organizerCheck.rows[0].organizer_id !== organizer_id){
-        throw new Error("Not the owner");
+        throw new AppError("Forbidden: You don't have access", 403);
     }
 
 
@@ -163,7 +167,7 @@ const deleteEventFromDB = async(id: number, organizer_id: number)=>{
         `,[id]);
 
         if(bookingCheck.rowCount !== 0){
-            throw new Error("event has confirmed bookings")
+            throw new AppError("Event has confirmed bookings", 400)
         }
 
 

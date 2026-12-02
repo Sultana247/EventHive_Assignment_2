@@ -17,7 +17,8 @@ const auth = (...roles: Role[])=>{
             message: "Missing or Invalid token"
         });
     }
-const decode = jwt.verify(
+
+    const decode = jwt.verify(
     token as string,
     config.jwt_secret as string,
 ) as JwtPayload;
@@ -44,7 +45,7 @@ const decode = jwt.verify(
             return sendResponse(res, {
                 statusCode: 403,
                 success: false,
-                message: "Caller is not an organizer"
+                message: "Forbidden: You don't have access"
             })
         }
 
@@ -57,9 +58,9 @@ const decode = jwt.verify(
     next();
    }catch(error: any){
         sendResponse(res, {
-            statusCode: 400,
+            statusCode: 401,
             success: false,
-            message: "Validation Failure"
+            message: "Token Validation Failure"
         });
    }
 }

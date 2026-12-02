@@ -34,13 +34,18 @@ const userLoginIntoDB = async(email: string, password: string)=>{
         email=$1
         `,[email]);
 
+        if(isUserExists.rowCount === 0 ){
+            throw new AppError("Invalid email or password", 401)
+        }
+
         const user = isUserExists.rows[0];
         const matchPassword = await bcrypt.compare(password, user.password);
-
 
         if(!user || !matchPassword){
             throw new AppError("Invalid email or password", 401)
         }
+
+        
 
         const jwtPayload ={
             id: user.id,

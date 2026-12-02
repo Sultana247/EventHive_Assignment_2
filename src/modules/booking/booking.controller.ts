@@ -24,7 +24,7 @@ const bookEventTickets: RequestHandler = async(req: Request, res: Response)=>{
 
      }catch(error:any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message || "Internal server error",
             error: error
@@ -55,7 +55,7 @@ const getUserBookings: RequestHandler = async(req: Request, res: Response)=>{
 
      }catch(error:any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message || "Internal server error",
             error: error
@@ -84,10 +84,10 @@ const cancelBooking: RequestHandler = async(req: Request, res: Response)=>{
 
      }catch(error:any){
         sendResponse(res, {
-            statusCode: 500,
+            statusCode: error.statusCode || 500,
             success: false,
             message: error?.message || "Internal server error",
-            error: [{"field": error?.field, "message": error?.message}]
+            error: error
             
         });
      }

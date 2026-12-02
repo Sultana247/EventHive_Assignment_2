@@ -4,6 +4,7 @@ import { authService } from "./auth.service";
 import { data } from 'react-router';
 import { AppError } from "../../utils/AppError";
 import type { ServerResponse } from "http";
+import { USER_ROLE } from "../../types";
 
 
 const userRegistration : RequestHandler =  async(req: Request, res: Response)=>{
@@ -11,13 +12,23 @@ const userRegistration : RequestHandler =  async(req: Request, res: Response)=>{
 
         
         if(!req.body.name || !req.body.email || !req.body.password){
-        sendResponse(res, {
+        return sendResponse(res, {
                 statusCode: 400,
                 success: false,
                 message: "Validation failure"
                 
             });
         
+    }
+    
+    if(req.body.role !== USER_ROLE.attendee && req.body.role !== USER_ROLE.organizer && req.body.role !== undefined){
+        return sendResponse(res, {
+            statusCode: 400,
+            success: false,
+            message: "Role is not valid",
+
+
+        });
     }
 
         const result = await authService.userRegistrationIntoDB(req.body);
